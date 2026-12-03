@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Assiette</title>
+  <meta name="description" content="Suivi simple des calories, du poids et des pas. Données stockées sur l'appareil.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-maskable-512.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main id="view" aria-live="polite"></main>
+
+  <button class="fab" id="fab" aria-label="Ajouter un aliment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <nav class="tabbar" aria-label="Navigation">
+    <a href="#/jour" data-tab="jour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Journal</a>
+    <a href="#/poids" data-tab="poids"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/></svg>Poids</a>
+    <a href="#/reglages" data-tab="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</a>
+  </nav>
+
+  <!-- Ajout d'un aliment : favoris et récents d'abord, recherche, scan, ajout rapide -->
+  <dialog id="add" class="sheet full" aria-label="Ajouter un aliment">
+    <header class="sheet-head">
+      <button class="icon-btn" data-close aria-label="Fermer">✕</button>
+      <div class="chips" id="add-meals" role="radiogroup" aria-label="Repas"></div>
+    </header>
+    <div class="search">
+      <input id="q" type="search" placeholder="Rechercher un aliment" autocomplete="off" enterkeyhint="search">
+      <button class="icon-btn scan-btn" id="scan-btn" aria-label="Scanner un code-barres">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>
+      </button>
+    </div>
+    <div class="add-body" id="add-list"></div>
+  </dialog>
+
+  <!-- Détail d'un aliment : quantité, repas, favori ; sert aussi à modifier une ligne -->
+  <dialog id="food" class="sheet" aria-label="Aliment">
+    <form method="dialog" id="food-form"></form>
+  </dialog>
+
+  <!-- Ajout rapide de calories sans aliment -->
+  <dialog id="quick" class="sheet" aria-label="Ajout rapide">
+    <form method="dialog" id="quick-form">
+      <h2>Ajout rapide</h2>
+      <label>Nom <input name="name" placeholder="Ajout rapide" autocomplete="off"></label>
+      <label>Calories <input name="kcal" type="number" inputmode="numeric" min="1" max="5000" required placeholder="kcal"></label>
+      <div class="actions">
+        <button value="cancel" formnovalidate class="btn ghost">Annuler</button>
+        <button value="ok" class="btn">Ajouter</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Scan de code-barres -->
+  <dialog id="scanner" class="scanner" aria-label="Scanner un code-barres">
+    <video playsinline muted></video>
+    <div class="scan-frame" aria-hidden="true"></div>
+    <button class="icon-btn" data-close aria-label="Fermer">✕</button>
+    <div class="scan-foot">
+      <p data-status></p>
+      <form><input name="code" inputmode="numeric" placeholder="Ou tapez le code" autocomplete="off"><button class="btn">OK</button></form>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
