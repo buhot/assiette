@@ -18,6 +18,7 @@ Puis ouvrir http://localhost:8000. Sur téléphone, il faut du **HTTPS** pour la
 | `js/app.js` | Vues (Journal, Poids, Réglages), saisie des repas, évènements |
 | `js/db.js` | Mini-wrapper IndexedDB, réglages, export/import JSON |
 | `js/off.js` | Open Food Facts : code-barres et recherche texte |
+| `js/ciqual.js`, `data/ciqual.json` | Table Ciqual 2025 (Anses) embarquée : ~3 300 aliments génériques, recherche hors ligne |
 | `js/scan.js` | `BarcodeDetector` natif, repli sur le ponyfill zxing-wasm chargé à la demande |
 | `js/chart.js` | Courbe de poids en SVG |
 | `sw.js` | Hors ligne. **Incrémenter `VERSION` à chaque mise en ligne.** |
@@ -36,4 +37,4 @@ Une appli web n'a accès ni au podomètre, ni à Apple Santé, ni à Health Conn
 
 ## Données
 
-Open Food Facts (ODbL) : l'attribution est affichée dans Réglages. Pas de compte ni de serveur en v1 ; export/import JSON dans Réglages.
+Open Food Facts (ODbL) pour les produits du commerce et table Ciqual 2025 de l'Anses (Licence Ouverte, [Zenodo 17550133](https://zenodo.org/records/17550133)) pour les aliments génériques : l'attribution est affichée dans Réglages. Les boissons Ciqual sont comptées en ml avec une densité de 1. Pas de compte ni de serveur en v1 ; export/import JSON dans Réglages.

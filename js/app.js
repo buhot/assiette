@@ -1,5 +1,6 @@
 import * as db from './db.js';
 import * as off from './off.js';
+import * as ciqual from './ciqual.js';
 import { scan } from './scan.js';
 import { weightChart } from './chart.js';
 
@@ -196,17 +197,18 @@ async function renderSettings() {
     </section>
 
     <section class="card prose">
-      <p>Données nutritionnelles : <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, base libre sous licence ODbL. Les valeurs peuvent être incomplètes ou erronées.</p>
+      <p>Données nutritionnelles : <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>, base libre sous licence ODbL, pour les produits du commerce ; <a href="https://ciqual.anses.fr" target="_blank" rel="noopener">table Ciqual 2025 de l'Anses</a>, sous Licence Ouverte, pour les aliments génériques. Les valeurs peuvent être incomplètes ou erronées.</p>
     </section>`;
 }
 
 // ---------- Ajout d'un aliment ----------
-const add = { meal: 'snack', date: null, done: new Set(), query: '', remote: [], loading: false, error: false, ctrl: null };
+const add = { meal: 'snack', date: null, done: new Set(), query: '', generic: [], remote: [], loading: false, error: false, ctrl: null };
 const foodCache = new Map(); // aliments vus dans la recherche, pas encore en base
 
 function openAdd(meal) {
-  Object.assign(add, { meal: meal ?? (state.date === dayKey() ? mealNow() : 'lunch'), date: state.date, done: new Set(), query: '', remote: [], error: false });
+  Object.assign(add, { meal: meal ?? (state.date === dayKey() ? mealNow() : 'lunch'), date: state.date, done: new Set(), query: '', generic: [], remote: [], error: false });
   $('#q').value = '';
+  ciqual.load().catch(() => {}); // prépare la table pendant que l'utilisateur tape
   $('#add').showModal();
   renderAddMeals();
   renderAddList();
@@ -247,10 +249,12 @@ async function renderAddList() {
   const local = foods.filter((f) => words.every((w) => `${f.name} ${f.brand}`.toLowerCase().includes(w)))
     .sort((a, b) => (!!b.fav - !!a.fav) || (b.uses ?? 0) - (a.uses ?? 0)).slice(0, 10);
   const localIds = new Set(local.map((f) => f.id));
+  const generic = add.generic.filter((f) => !localIds.has(f.id));
   const remote = add.remote.filter((f) => !localIds.has(f.id));
   list.innerHTML = `
     ${local.length ? `<h3 class="section-title">Mes aliments</h3><ul class="list">${local.map((f) => foodRow(f)).join('')}</ul>` : ''}
-    <h3 class="section-title">Open Food Facts</h3>
+    ${generic.length ? `<h3 class="section-title">Aliments génériques</h3><ul class="list">${generic.map((f) => foodRow(f)).join('')}</ul>` : ''}
+    <h3 class="section-title">Produits du commerce</h3>
     ${add.loading ? '<p class="empty">Recherche…</p>'
       : add.error ? '<p class="empty">Recherche indisponible (hors ligne ?).</p>'
       : remote.length ? `<ul class="list">${remote.map((f) => foodRow(f)).join('')}</ul>`
@@ -264,9 +268,19 @@ function onSearch() {
   add.ctrl?.abort();
   const q = add.query.trim();
   add.remote = [];
+  add.generic = [];
   add.error = false;
   add.loading = q.length >= 3;
   renderAddList();
+  // Table Ciqual embarquée : instantanée et hors ligne.
+  if (q.length >= 2) {
+    ciqual.search(q).then((foods) => {
+      if (add.query.trim() !== q) return;
+      add.generic = foods;
+      foods.forEach((f) => foodCache.set(f.id, f));
+      renderAddList();
+    }).catch(() => {});
+  }
   if (!add.loading) return;
   searchTimer = setTimeout(async () => {
     add.ctrl = new AbortController();
@@ -554,7 +568,13 @@ window.addEventListener('hashchange', route);
   // Raccourci « Ajouter un aliment » (appui long sur l'icône de l'appli installée).
   if (location.hash.endsWith('?ajout')) { history.replaceState(null, '', '#/jour'); openAdd(); }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    // Nouvelle version installée : on recharge une fois pour l'utiliser tout de suite.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloaded) { reloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
   // Demande au navigateur de ne pas purger les données locales.
   navigator.storage?.persist?.();
