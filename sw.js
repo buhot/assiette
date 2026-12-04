@@ -1,5 +1,5 @@
 // Service worker : l'appli s'ouvre hors ligne. Changer VERSION à chaque mise en ligne.
-const VERSION = 'assiette-v1';
+const VERSION = 'assiette-v2';
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/app.js', 'js/db.js', 'js/off.js', 'js/scan.js', 'js/chart.js',
