@@ -1,9 +1,9 @@
 // Service worker : l'appli s'ouvre hors ligne. Changer VERSION à chaque mise en ligne.
-const VERSION = 'assiette-v3';
+const VERSION = 'assiette-v4';
 const SHELL = [
   './', 'index.html', 'app.css', 'manifest.webmanifest',
   'js/app.js', 'js/db.js', 'js/off.js', 'js/ciqual.js', 'data/ciqual.json', 'js/scan.js', 'js/chart.js',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
 self.addEventListener('install', (e) => {

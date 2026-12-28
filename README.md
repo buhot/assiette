@@ -18,6 +18,7 @@ Puis ouvrir http://localhost:8000. Sur téléphone, il faut du **HTTPS** pour la
 | `js/app.js` | Vues (Journal, Poids, Réglages), saisie des repas, évènements |
 | `js/db.js` | Mini-wrapper IndexedDB, réglages, export/import JSON |
 | `js/off.js` | Open Food Facts : code-barres et recherche texte |
+| `icons/` | Logo (porte-bloc, cœur et stéthoscope) en PNG : 192 et 512 à fond transparent, 512 maskable plein cadre pour Android et iOS |
 | `js/ciqual.js`, `data/ciqual.json` | Table Ciqual 2025 (Anses) embarquée : ~3 300 aliments génériques, recherche hors ligne |
 | `js/scan.js` | `BarcodeDetector` natif, repli sur le ponyfill zxing-wasm chargé à la demande |
 | `js/chart.js` | Courbe de poids en SVG |
